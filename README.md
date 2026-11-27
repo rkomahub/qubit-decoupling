@@ -1,6 +1,6 @@
 # Qubit Decoupling
 
-<img src="docs/assets/banner.png" alt="Hahn echo on a Bloch sphere" width="300">
+<img src="docs/assets/banner.png" alt="Hahn echo on a Bloch sphere" width="200">
 
 *Hahn echo under constant detuning: teal shows phase drift, dotted pink illustrates the π pulse about the x axis, and amber shows refocusing.*
 
@@ -8,20 +8,20 @@ Qubit Decoupling is a small Python library in development for studying how contr
 
 ## Physical model
 
-The qubit experiences a fluctuating frequency shift along the z axis. The model assumes pure dephasing and ideal, instantaneous π pulses. It excludes energy relaxation, pulse imperfections, and interactions between qubits.
+The qubit experiences a frequency shift along the z axis. The model assumes pure dephasing and ideal, instantaneous π pulses about the x axis. It excludes energy relaxation, pulse imperfections, and interactions between qubits.
 
-## Planned protocols
+Evolution is calculated using QuTiP propagators. Detuning may be constant or piecewise constant, and pulses can occur between noise changes or exactly at their boundaries. Times are expressed in seconds and detunings in radians per second.
 
-| Protocol | Role in the comparison |
-| --- | --- |
-| Free evolution | Baseline with no control pulses. |
-| Hahn echo | One midpoint pulse. Under constant detuning, it cancels the accumulated phase at the end of the sequence. |
-| Carr–Purcell–Meiboom–Gill (CPMG) | Evenly spaced pulses with half-length delays before the first pulse and after the last. |
-| Uhrig dynamical decoupling (UDD) | Uneven pulse spacing, to be compared with CPMG at the same duration and pulse count. |
+## Protocols
+
+- **Free evolution:** evolution without control pulses.
+- **Hahn echo:** one midpoint pulse, which refocuses constant detuning.
+- **Carr–Purcell–Meiboom–Gill (CPMG):** evenly spaced pulses with half-length delays before the first pulse and after the last.
+- **Uhrig dynamical decoupling (UDD):** nonuniform pulse timings, allowing comparison with CPMG at the same duration and pulse count.
 
 ## Dependencies
 
-With Python 3 installed, run these commands in Bash from the repository root to set up the development environment:
+With Python 3 installed, run these commands in Bash from the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -29,24 +29,43 @@ source .venv/bin/activate
 python -m pip install numpy qutip matplotlib pytest
 ```
 
-NumPy is planned for the core calculations, Matplotlib is used by the banner script and planned for the comparison plot, and pytest will run the tests. These commands install the dependencies, not the library itself. No dependencies are needed to view the banner on GitHub.
+- **NumPy:** pulse timings and numerical arrays.
+- **QuTiP:** qubit states, operators, and evolution.
+- **Matplotlib:** banner generation and future comparison plots.
+- **pytest:** automated tests.
 
-QuTiP is optional for independent checks of the qubit evolution. To add it to the same environment:
+These commands install the dependencies. Package installation is not yet configured.
+
+## Running the tests
+
+With the virtual environment active, run from the repository root:
 
 ```bash
-python -m pip install qutip
+PYTHONPATH=src python -m pytest -v
 ```
 
-## Development milestones
+Tests check analytical evolution results, Hahn refocusing, pulse timings, and input validation.
 
-1. Calculate the accumulated phase under constant detuning. Check that it grows linearly during free evolution and returns to zero at the end of a Hahn echo.
-2. Add CPMG and UDD, then calculate ensemble coherence under time-dependent noise.
-3. Compare all four cases using the same noise realizations. Save the numerical results and run settings so the comparison can be replotted without rerunning the simulation.
+## Current status
+
+Implemented:
+
+- Constant-detuning phase and state evolution.
+- Hahn echo, CPMG, and UDD pulse timings.
+- Constant and piecewise-constant detuning evolution with ideal X pulses.
+- Analytical checks and automated tests.
+
+Planned:
+
+- Ensemble coherence calculation.
+- Reproducible generation of time-dependent noise.
+- Protocol comparisons with saved numerical results and plots.
+- Package installation and a command-line interface.
 
 ## License
 
 Released under the MIT License. See [LICENSE](LICENSE).
 
 **Author:** Marco  
-**Last updated:** 15 November 2026  
-**Status:** Early development. The simulator and tests are planned; the library is not yet installable.
+**Last updated:** 27 November 2026  
+**Status:** In development.

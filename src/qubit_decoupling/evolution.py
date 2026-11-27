@@ -42,8 +42,8 @@ def evolve_with_pulses(initial_state, detuning, duration, pulse_times):
     return free_evolution_state(state, detuning, duration - previous_time)
 
 
-def piecewise_evolution_state(initial_state, time_edges, detunings):
-    """Evolve with one constant detuning per interval; times are in seconds."""
+def piecewise_evolution_state(initial_state, time_edges, detunings, pulse_times=()):
+    """Evolve with one constant detuning per interval, times are in seconds."""
     time_edges = np.asarray(time_edges, dtype=float)
     detunings = np.asarray(detunings, dtype=float)
 
@@ -56,8 +56,27 @@ def piecewise_evolution_state(initial_state, time_edges, detunings):
     if time_edges[0] != 0 or np.any(np.diff(time_edges) <= 0):
         raise ValueError("time_edges must start at zero and strictly increase")
 
+    pulse_times = np.asarray(pulse_times, dtype=float)
+    duration = time_edges[-1]
+
+    if pulse_times.ndim != 1 or not np.all(np.isfinite(pulse_times)):
+        raise ValueError("pulse_times must be a finite one-dimensional array")
+    if (
+        np.any(pulse_times <= 0)
+        or np.any(pulse_times >= duration)
+        or np.any(np.diff(pulse_times) <= 0)
+    ):
+        raise ValueError("pulse times must be increasing and inside duration")
+
+    # Split evolution at every noise change and pulse.
+    events = np.union1d(time_edges, pulse_times)
     state = initial_state
-    for detuning, duration in zip(detunings, np.diff(time_edges)):
-        state = free_evolution_state(state, detuning, duration)
+
+    for start, end in zip(events[:-1], events[1:]):
+        interval = np.searchsorted(time_edges, start, side="right") - 1
+        state = free_evolution_state(state, detunings[interval], end - start)
+
+        if np.any(pulse_times == end):
+            state = qt.sigmax() * state
 
     return state

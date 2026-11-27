@@ -206,3 +206,43 @@ def test_piecewise_evolution_rejects_multidimensional_inputs(time_edges, detunin
     """Check that inputs describe a single timeline and detuning sequence."""
     with pytest.raises(ValueError, match="must be one-dimensional"):
         piecewise_evolution_state(qt.basis(2, 0), time_edges, detunings)
+
+
+def test_piecewise_evolution_handles_pulse_inside_noise_interval():
+    """Check a pulse that occurs between noise-change times."""
+    initial_state = (qt.basis(2, 0) + qt.basis(2, 1)).unit()
+
+    final_state = piecewise_evolution_state(
+        initial_state,
+        time_edges=[0.0, 0.5, 1.0],
+        detunings=[2.0, 4.0],
+        pulse_times=[0.75],
+    )
+    expected = np.array(
+        [
+            [np.exp(0.5j) / np.sqrt(2)],
+            [np.exp(-0.5j) / np.sqrt(2)],
+        ]
+    )
+
+    np.testing.assert_allclose(final_state.full(), expected, atol=1e-12)
+
+
+def test_piecewise_evolution_handles_pulse_at_noise_boundary():
+    """Check that a pulse at a noise boundary is applied exactly once."""
+    initial_state = (qt.basis(2, 0) + qt.basis(2, 1)).unit()
+
+    final_state = piecewise_evolution_state(
+        initial_state,
+        time_edges=[0.0, 0.5, 1.0],
+        detunings=[2.0, 4.0],
+        pulse_times=[0.5],
+    )
+    expected = np.array(
+        [
+            [np.exp(-0.5j) / np.sqrt(2)],
+            [np.exp(0.5j) / np.sqrt(2)],
+        ]
+    )
+
+    np.testing.assert_allclose(final_state.full(), expected, atol=1e-12)
