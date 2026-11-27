@@ -6,6 +6,7 @@ from qubit_decoupling.evolution import (
     evolve_with_pulses,
     free_evolution_phase,
     free_evolution_state,
+    piecewise_evolution_state,
 )
 from qubit_decoupling.sequences.hahn import hahn_pulse_times
 
@@ -114,3 +115,94 @@ def test_evolution_with_pulses_rejects_negative_duration():
     """Check that a negative evolution duration is rejected."""
     with pytest.raises(ValueError, match="duration must be non-negative"):
         evolve_with_pulses(qt.basis(2, 0), detuning=2.0, duration=-1.0, pulse_times=[])
+
+
+def test_piecewise_evolution_cancels_opposite_phases():
+    """Check that intervals with opposite accumulated phases cancel."""
+    initial_state = (qt.basis(2, 0) + qt.basis(2, 1)).unit()
+
+    final_state = piecewise_evolution_state(
+        initial_state,
+        time_edges=[0.0, 0.5, 1.5],
+        detunings=[2.0, -1.0],
+    )
+
+    np.testing.assert_allclose(final_state.full(), initial_state.full(), atol=1e-12)
+
+
+def test_piecewise_evolution_matches_nonzero_analytical_phase():
+    """Check that interval phases accumulate to the expected nonzero value."""
+    initial_state = (qt.basis(2, 0) + qt.basis(2, 1)).unit()
+
+    final_state = piecewise_evolution_state(
+        initial_state,
+        time_edges=[0.0, 0.5, 1.5],
+        detunings=[2.0, 1.0],
+    )
+    expected = np.array(
+        [
+            [np.exp(-1j) / np.sqrt(2)],
+            [np.exp(1j) / np.sqrt(2)],
+        ]
+    )
+
+    np.testing.assert_allclose(final_state.full(), expected, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "time_edges, detunings",
+    [
+        ([0.0, 1.0], []),
+        ([0.0, 0.5, 1.0], [2.0]),
+        ([0.0, 1.0], [2.0, 3.0]),
+    ],
+)
+def test_piecewise_evolution_rejects_mismatched_intervals(time_edges, detunings):
+    """Check that each time interval requires exactly one detuning."""
+    with pytest.raises(ValueError, match="provide one detuning per time interval"):
+        piecewise_evolution_state(qt.basis(2, 0), time_edges, detunings)
+
+
+@pytest.mark.parametrize(
+    "time_edges",
+    [
+        [0.1, 0.5, 1.0],
+        [0.0, 0.5, 0.5],
+        [0.0, 0.7, 0.3],
+        [0.0, -0.5, 1.0],
+    ],
+)
+def test_piecewise_evolution_rejects_invalid_time_edges(time_edges):
+    """Check that time intervals form an ordered timeline starting at zero."""
+    with pytest.raises(
+        ValueError, match="time_edges must start at zero and strictly increase"
+    ):
+        piecewise_evolution_state(qt.basis(2, 0), time_edges, detunings=[2.0, 1.0])
+
+
+@pytest.mark.parametrize(
+    "time_edges, detunings",
+    [
+        ([0.0, np.nan], [2.0]),
+        ([0.0, np.inf], [2.0]),
+        ([0.0, 1.0], [np.nan]),
+        ([0.0, 1.0], [np.inf]),
+    ],
+)
+def test_piecewise_evolution_rejects_non_finite_values(time_edges, detunings):
+    """Check that undefined or infinite values cannot enter the evolution."""
+    with pytest.raises(ValueError, match="times and detunings must be finite"):
+        piecewise_evolution_state(qt.basis(2, 0), time_edges, detunings)
+
+
+@pytest.mark.parametrize(
+    "time_edges, detunings",
+    [
+        ([[0.0, 1.0]], [2.0]),
+        ([0.0, 1.0], [[2.0]]),
+    ],
+)
+def test_piecewise_evolution_rejects_multidimensional_inputs(time_edges, detunings):
+    """Check that inputs describe a single timeline and detuning sequence."""
+    with pytest.raises(ValueError, match="must be one-dimensional"):
+        piecewise_evolution_state(qt.basis(2, 0), time_edges, detunings)
