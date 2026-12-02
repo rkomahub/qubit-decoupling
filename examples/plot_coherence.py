@@ -1,0 +1,45 @@
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def main():
+    """Plot previously saved coherence curves."""
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    settings = json.loads((results_dir / "settings.json").read_text(encoding="utf-8"))
+    pulse_count = settings["pulse_count"]
+    data = np.genfromtxt(
+        results_dir / "coherence.csv",
+        delimiter=",",
+        names=True,
+    )
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+
+    for column, label in [
+        ("free", "Free evolution"),
+        ("hahn", "Hahn echo (1 pulse)"),
+        ("cpmg", f"CPMG ({pulse_count} pulses)"),
+        ("udd", f"UDD ({pulse_count} pulses)"),
+    ]:
+        ax.plot(data["time_s"], data[column], marker="o", label=label)
+
+    ax.set(
+        xlabel="Evolution time (s)",
+        ylabel="Ensemble coherence magnitude",
+        ylim=(0, 1.05),
+    )
+    ax.grid(alpha=0.25)
+    ax.legend()
+    fig.tight_layout()
+
+    output = results_dir / "coherence.png"
+    fig.savefig(output, dpi=200)
+    plt.close(fig)
+    print(f"Saved {output}")
+
+
+if __name__ == "__main__":
+    main()
