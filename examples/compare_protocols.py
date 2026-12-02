@@ -1,3 +1,4 @@
+import argparse
 import json
 from pathlib import Path
 
@@ -43,24 +44,67 @@ def compare_at_duration(duration, interval_count, rng, settings):
     return [ensemble_coherence(states)[1] for states in final_states.values()]
 
 
+def load_settings(path):
+    """Read simulation settings and reject invalid parameters."""
+    settings = json.loads(path.read_text(encoding="utf-8"))
+
+    for name in ("seed", "realization_count", "pulse_count"):
+        value = settings[name]
+        minimum = 0 if name == "seed" else 1
+        if type(value) is not int or value < minimum:
+            raise ValueError(f"{name} must be an integer >= {minimum}")
+
+    for name in ("strength_rad_s", "correlation_time_s", "time_step_s"):
+        value = settings[name]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"{name} must be numeric")
+        if not np.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and non-negative")
+        if name != "strength_rad_s" and value == 0:
+            raise ValueError(f"{name} must be positive")
+
+    durations = np.asarray(settings["durations_s"], dtype=float)
+    if (
+        durations.ndim != 1
+        or durations.size == 0
+        or not np.all(np.isfinite(durations))
+        or np.any(durations < 0)
+        or np.any(np.diff(durations) <= 0)
+    ):
+        raise ValueError(
+            "durations_s must be finite, non-negative and strictly increasing"
+        )
+
+    return settings
+
+
 def main():
     """Save a reproducible coherence comparison over evolution time."""
-    settings = {
-        "seed": 42,
-        "realization_count": 100,
-        "pulse_count": 4,
-        "strength_rad_s": 2.0,
-        "correlation_time_s": 0.2,
-        "time_step_s": 0.0025,
-        "protocols": ["free", "hahn", "cpmg", "udd"],
-    }
-    rng = np.random.default_rng(settings["seed"])
-    rows = [[0.0, 1.0, 1.0, 1.0, 1.0]]
+    parser = argparse.ArgumentParser(
+        description="Compare qubit dynamical decoupling protocols."
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path(__file__).with_name("config.json"),
+        help="Path to the simulation configuration JSON.",
+    )
+    args = parser.parse_args()
 
-    for index in range(1, 11):
-        duration = index / 10
-        interval_count = round(duration / settings["time_step_s"])
-        coherences = compare_at_duration(duration, interval_count, rng, settings)
+    try:
+        settings = load_settings(args.config)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        parser.error(str(error))
+    rng = np.random.default_rng(settings["seed"])
+    rows = []
+
+    for duration in settings["durations_s"]:
+        if duration == 0:
+            coherences = [1.0] * 4
+        else:
+            interval_count = max(1, int(np.ceil(duration / settings["time_step_s"])))
+            coherences = compare_at_duration(duration, interval_count, rng, settings)
+
         rows.append([duration, *coherences])
         print(f"Completed {duration:.1f} s")
 

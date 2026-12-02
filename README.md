@@ -17,7 +17,7 @@ The qubit experiences a frequency shift along the z-axis and the model assumes p
 - **CPMG:** evenly spaced pulses with half-length delays before the first pulse and after the last.
 - **UDD:** nonuniform Uhrig pulse timings.
 
-The comparison uses one pulse for Hahn echo and four pulses each for CPMG and UDD.
+By default, the comparison uses one pulse for Hahn echo and four pulses each for CPMG and UDD.
 
 ## Installation
 
@@ -76,9 +76,12 @@ The squared overlap should be approximately 1 thus the midpoint pulse refocuses 
 With the virtual environment active, run from the repository root:
 
 ```bash
-python examples/compare_protocols.py
+python examples/compare_protocols.py --config examples/config.json
 python examples/plot_coherence.py
 ```
+- Simulation parameters are defined in [examples/config.json](examples/config.json). Edit this file or pass another JSON file using `--config`.
+- The `time_step_s` parameter specifies the maximum noise interval length; each evolution duration is divided into equal intervals no longer than this value.
+- The `pulse_count` parameter applies to CPMG and UDD; Hahn echo always uses one pulse.
 
 The first command simulates stationary Ornstein–Uhlenbeck noise and compares the protocols. The second plots the saved results without repeating the simulation. The current example uses:
 
@@ -86,7 +89,7 @@ The first command simulates stationary Ornstein–Uhlenbeck noise and compares t
 - Noise realizations: 100 per duration.
 - Noise standard deviation: 2 rad/s.
 - Correlation time: 0.2 s.
-- Noise time step: 0.0025 s.
+- Maximum noise interval length: 0.0025 s.
 - Evolution durations: 0 to 1 s in 0.1 s increments.
 
 At each positive duration, all protocols receive the same noise realizations. Different durations use new ensembles. Generated files are stored in `results/`:
@@ -124,13 +127,14 @@ Implemented:
 - Comparison over multiple durations.
 - Saved numerical results and separate plotting.
 - Package installation and declared dependencies.
+- External JSON configuration with input validation.
 
-Remaining work includes external simulation configuration, an independent numerical accuracy check, fuller API documentation, and verification from a clean installation.
+Remaining work includes an independent numerical accuracy check, fuller API documentation, and verification from a clean installation.
 
 ## License
 
 Released under the MIT License. See [LICENSE](LICENSE).
 
 **Author:** Marco Benazzi  
-**Last updated:** 2 December 2026  
+**Last updated:** 3 December 2026  
 **Status:** In development.
