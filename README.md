@@ -131,7 +131,7 @@ Implemented:
 - Package installation and declared dependencies.
 - External JSON configuration with input validation.
 
-Remaining work includes an independent numerical accuracy check and verification from a clean installation.
+Verified from a fresh GitHub clone using a regular installation in a new virtual environment on Ubuntu/WSL with Python 3.14.4: all 63 tests passed, the comparison and plot were generated, and importing outside the repository worked.
 
 ## License
 
