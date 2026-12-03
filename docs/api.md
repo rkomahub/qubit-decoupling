@@ -14,7 +14,7 @@ Import from `qubit_decoupling.evolution`.
 
 - `piecewise_evolution_state(initial_state, time_edges, detunings, pulse_times=())` returns the final state under piecewise-constant detuning. Time edges must be finite, one-dimensional, strictly increasing, and start at zero. Supply one finite detuning per interval. Pulse times must be finite, strictly increasing, and inside the full evolution interval. The default is no pulses. A pulse at a detuning boundary is applied between the two intervals.
 
-Invalid durations or pulse schedules raise `ValueError`. State normalization and dimensionality are assumptions of the interface, not explicit validation.
+Invalid durations or pulse schedules raise `ValueError`. State normalization and dimensionality are assumptions of the interface, not explicit validation. Constant-detuning evolution requires finite detuning and duration, non-finite values raise `ValueError`.
 
 ## Pulse sequences
 

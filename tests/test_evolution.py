@@ -246,3 +246,20 @@ def test_piecewise_evolution_handles_pulse_at_noise_boundary():
     )
 
     np.testing.assert_allclose(final_state.full(), expected, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "detuning, duration",
+    [
+        (2.0, np.nan),
+        (2.0, np.inf),
+        (2.0, -np.inf),
+        (np.nan, 1.0),
+        (np.inf, 1.0),
+        (-np.inf, 1.0),
+    ],
+)
+def test_free_evolution_phase_rejects_non_finite_inputs(detuning, duration):
+    """Check that undefined or infinite inputs cannot produce a phase."""
+    with pytest.raises(ValueError, match="detuning and duration must be finite"):
+        free_evolution_phase(detuning, duration)
