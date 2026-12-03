@@ -39,3 +39,10 @@ def test_udd_rejects_non_positive_duration(duration):
     """Check that a UDD sequence requires a positive duration."""
     with pytest.raises(ValueError, match="duration must be positive"):
         udd_pulse_times(duration=duration, pulse_count=2)
+
+
+@pytest.mark.parametrize("duration", [np.nan, np.inf, -np.inf])
+def test_udd_rejects_non_finite_duration(duration):
+    """Check that undefined or infinite durations cannot produce pulse times."""
+    with pytest.raises(ValueError, match="duration must be finite"):
+        udd_pulse_times(duration=duration, pulse_count=2)

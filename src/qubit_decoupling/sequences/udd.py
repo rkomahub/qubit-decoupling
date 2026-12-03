@@ -3,6 +3,8 @@ import numpy as np
 
 def udd_pulse_times(duration, pulse_count):
     """Return UDD pulse times in seconds for a positive duration."""
+    if not np.isfinite(duration):
+        raise ValueError("duration must be finite")
     if duration <= 0:
         raise ValueError("duration must be positive")
     if isinstance(pulse_count, bool) or not isinstance(pulse_count, int):
