@@ -113,7 +113,7 @@ python -m pytest -v
 python -m pip check
 ```
 
-Tests cover analytical evolution results, Hahn refocusing, pulse timings, input validation, noise reproducibility, and ensemble coherence.
+Tests cover analytical evolution results, Hahn refocusing, pulse timings, input validation, noise reproducibility, and ensemble coherence. An additional statistical check compares free-evolution coherence from sampled Ornstein–Uhlenbeck noise with its analytical prediction, allowing for finite-ensemble fluctuations and time discretization.
 
 ## Current status
 
