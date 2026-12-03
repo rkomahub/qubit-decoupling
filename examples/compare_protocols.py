@@ -63,7 +63,16 @@ def load_settings(path):
         if name != "strength_rad_s" and value == 0:
             raise ValueError(f"{name} must be positive")
 
-    durations = np.asarray(settings["durations_s"], dtype=float)
+    duration_values = settings["durations_s"]
+    if not isinstance(duration_values, list):
+        raise TypeError("durations_s must be a list of numbers")
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        for value in duration_values
+    ):
+        raise TypeError("durations_s must contain numbers")
+
+    durations = np.asarray(duration_values, dtype=float)
     if (
         durations.ndim != 1
         or durations.size == 0

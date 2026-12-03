@@ -43,3 +43,21 @@ def test_configuration_rejects_unordered_durations(tmp_path):
 
     with pytest.raises(ValueError, match="durations_s"):
         load_settings(config)
+
+
+def test_configuration_rejects_string_durations(tmp_path):
+    """Check that durations must be numbers rather than numeric strings."""
+    settings = {
+        "seed": 42,
+        "realization_count": 10,
+        "pulse_count": 4,
+        "strength_rad_s": 2.0,
+        "correlation_time_s": 0.2,
+        "time_step_s": 0.01,
+        "durations_s": ["0.1", "0.2"],
+    }
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps(settings), encoding="utf-8")
+
+    with pytest.raises(TypeError, match="durations_s must contain numbers"):
+        load_settings(config)
