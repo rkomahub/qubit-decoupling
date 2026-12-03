@@ -19,6 +19,8 @@ The qubit experiences a frequency shift along the z-axis and the model assumes p
 
 By default, the comparison uses one pulse for Hahn echo and four pulses each for CPMG and UDD.
 
+See the [library API](docs/api.md) for function inputs, outputs, units, assumptions, and validation rules.
+
 ## Installation
 
 Requires Python 3.11 or later. Development and testing have been performed on Ubuntu/WSL with Python 3.14.
@@ -129,7 +131,7 @@ Implemented:
 - Package installation and declared dependencies.
 - External JSON configuration with input validation.
 
-Remaining work includes an independent numerical accuracy check, fuller API documentation, and verification from a clean installation.
+Remaining work includes an independent numerical accuracy check and verification from a clean installation.
 
 ## License
 
