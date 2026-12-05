@@ -1,9 +1,38 @@
+"""Single-qubit evolution under pure dephasing and ideal X pulses.
+
+Times are expressed in seconds, detunings in radians per second,
+and phases in radians. Quantum states are described in the rotating frame.
+"""
+
 import numpy as np
 import qutip as qt
 
 
 def free_evolution_phase(detuning, duration):
-    """Return phase in radians for constant detuning (rad/s) and duration (s)."""
+    """Calculate the unwrapped phase accumulated under constant detuning.
+
+    Parameters
+    ----------
+    detuning : float
+        Finite angular-frequency offset in radians per second.
+    duration : float
+        Finite, non-negative evolution time in seconds.
+
+    Returns
+    -------
+    float
+        Accumulated relative phase in radians, without reduction modulo 2*pi.
+
+    Raises
+    ------
+    ValueError
+        If either input is non-finite or duration is negative.
+
+    Notes
+    -----
+    For the Hamiltonian H = detuning * sigma_z / 2, using hbar = 1,
+    the accumulated phase is detuning * duration.
+    """
     if not np.isfinite(detuning) or not np.isfinite(duration):
         raise ValueError("detuning and duration must be finite")
     if duration < 0:
@@ -13,7 +42,31 @@ def free_evolution_phase(detuning, duration):
 
 
 def free_evolution_state(initial_state, detuning, duration):
-    """Evolve a qubit state with detuning in rad/s and duration in seconds."""
+    """Evolve a qubit ket under constant detuning.
+
+    Parameters
+    ----------
+    initial_state : qutip.Qobj
+        Normalized single-qubit ket. Normalization is assumed, not checked.
+    detuning : float
+        Finite angular-frequency offset in radians per second.
+    duration : float
+        Finite, non-negative evolution time in seconds.
+
+    Returns
+    -------
+    qutip.Qobj
+        Final ket in the rotating frame. The input state is not modified.
+
+    Raises
+    ------
+    ValueError
+        If detuning or duration is non-finite, or duration is negative.
+
+    Notes
+    -----
+    Applies exp(-1j * detuning * duration * sigma_z / 2), using hbar = 1.
+    """
     phase = free_evolution_phase(detuning, duration)
     propagator = (-0.5j * phase * qt.sigmaz()).expm()
 
@@ -21,7 +74,36 @@ def free_evolution_state(initial_state, detuning, duration):
 
 
 def evolve_with_pulses(initial_state, detuning, duration, pulse_times):
-    """Evolve a qubit under constant detuning with instantaneous X pulses."""
+    """Evolve a qubit under constant detuning and ideal X pulses.
+
+    Parameters
+    ----------
+    initial_state : qutip.Qobj
+        Normalized single-qubit ket. Normalization is assumed, not checked.
+    detuning : float
+        Finite angular-frequency offset in radians per second.
+    duration : float
+        Finite, non-negative total evolution time in seconds.
+    pulse_times : iterable of float
+        Strictly increasing pulse times in seconds, inside (0, duration).
+        An empty sequence gives free evolution.
+
+    Returns
+    -------
+    qutip.Qobj
+        Final ket in the rotating frame. The input state is not modified.
+
+    Raises
+    ------
+    ValueError
+        If detuning or duration is non-finite, duration is negative,
+        or the pulse schedule is invalid.
+
+    Notes
+    -----
+    Evolution is split at pulse times. Each instantaneous pulse applies
+    sigma_x; the global phase of a physical pi rotation is omitted.
+    """
     if duration < 0:
         raise ValueError("duration must be non-negative")
 
@@ -45,7 +127,38 @@ def evolve_with_pulses(initial_state, detuning, duration, pulse_times):
 
 
 def piecewise_evolution_state(initial_state, time_edges, detunings, pulse_times=()):
-    """Evolve with one constant detuning per interval, times are in seconds."""
+    """Evolve a qubit under piecewise-constant detuning and ideal X pulses.
+
+    Parameters
+    ----------
+    initial_state : qutip.Qobj
+        Normalized single-qubit ket. Normalization is assumed, not checked.
+    time_edges : array_like
+        Finite one-dimensional interval boundaries in seconds. Must start
+        at zero and strictly increase, with at least two boundaries.
+    detunings : array_like
+        Finite one-dimensional detunings in radians per second.
+        Must contain one value per interval.
+    pulse_times : array_like, optional
+        Finite, strictly increasing pulse times inside the full evolution
+        interval. Default is an empty sequence, meaning no pulses.
+
+    Returns
+    -------
+    qutip.Qobj
+        Final ket in the rotating frame. The input state is not modified.
+
+    Raises
+    ------
+    ValueError
+        If interval boundaries, detunings, or pulse times are invalid.
+
+    Notes
+    -----
+    Intervals are split at every detuning change and pulse. Pulses are
+    not rounded to the noise grid. A pulse at a detuning boundary is
+    applied after the preceding interval and before the following one.
+    """
     time_edges = np.asarray(time_edges, dtype=float)
     detunings = np.asarray(detunings, dtype=float)
 
