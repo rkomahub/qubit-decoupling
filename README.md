@@ -21,6 +21,8 @@ By default, the comparison uses one pulse for Hahn echo and four pulses each for
 
 See the [library API](docs/api.md) for function inputs, outputs, units, assumptions, and validation rules.
 
+See the [physical model and numerical methods](docs/theory.md) for the Hamiltonian, reference frames, pulse timings, noise model, coherence definition, and numerical limitations.
+
 ## Installation
 
 Requires Python 3.11 or later. Development and testing have been performed on Ubuntu/WSL with Python 3.14.
@@ -138,5 +140,5 @@ Verified from a fresh GitHub clone using a regular installation in a new virtual
 Released under the MIT License. See [LICENSE](LICENSE).
 
 **Author:** Marco Benazzi  
-**Last updated:** 3 December 2026  
+**Last updated:** 5 December 2026  
 **Status:** In development.
