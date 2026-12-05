@@ -1,5 +1,7 @@
 import argparse
 import json
+import platform
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -134,6 +136,13 @@ def main():
     settings["pulse_count_note"] = (
         "Free uses zero pulses; Hahn uses one; pulse_count applies to CPMG and UDD."
     )
+    settings["software_versions"] = {
+        "python": platform.python_version(),
+        **{
+            package: version(package)
+            for package in ("qubit-decoupling", "numpy", "scipy", "qutip")
+        },
+    }
     settings_path = output_dir / "settings.json"
     settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     print(f"Saved {settings_path}")

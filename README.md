@@ -99,14 +99,16 @@ The first command simulates stationary Ornstein–Uhlenbeck noise and compares t
 At each positive duration, all protocols receive the same noise realizations. Different durations use new ensembles. Generated files are stored in `results/`:
 
 - `coherence.csv`: time and ensemble coherence magnitudes.
-- `settings.json`: simulation parameters and pulse counts.
+- `settings.json`: simulation parameters, pulse-count information, and Python, library, NumPy, SciPy, and QuTiP versions.
 - `coherence.png`: comparison figure.
 
 Plot labels read the pulse count from the saved settings. Generated results are ignored by Git; rerunning the scripts overwrites the corresponding files.
 
 ## Interpreting coherence
 
-For equally weighted final states, the library averages their density matrices and returns the complex coherence $W=2\bar{\rho}_{01}$ and its magnitude |W|. For the initial state |+⟩, magnitude 1 means full coherence and magnitude 0 means complete ensemble dephasing. The average is calculated before taking the magnitude. Finite ensembles cause fluctuations, so curves need not decrease monotonically. Small differences between CPMG and UDD in this example do not establish a general ranking.
+- For equally weighted final states, the library averages their density matrices and returns the complex coherence $W=2\bar{\rho}_{01}$ and its magnitude $|W|$.
+- For the initial state |+⟩, magnitude 1 means full coherence and magnitude 0 means complete ensemble dephasing. The average is calculated before taking the magnitude. 
+- Finite ensembles cause fluctuations, so curves need not decrease monotonically, so small differences between CPMG and UDD in this example do not establish a general ranking.
 
 ## Running the tests
 
