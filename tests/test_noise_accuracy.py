@@ -30,3 +30,50 @@ def test_ou_free_evolution_matches_analytical_coherence():
     )
 
     assert np.mean(phase_factors) == pytest.approx(expected, abs=0.04)
+
+
+def test_discrete_ou_coherence_approaches_continuous_limit():
+    """Check free-evolution coherence convergence under noise-grid refinement.
+
+    GIVEN: Stationary OU noise with fixed duration, strength, and correlation time.
+    WHEN: The exact discrete phase variance is evaluated using 20 and 200 intervals.
+    THEN: The finer-grid coherence error is below 1e-4 and less than one-fiftieth
+        of the coarse-grid error.
+
+    This checks the discretization formula, not the simulator implementation.
+    """
+    duration = 1.0
+    strength = 2.0
+    correlation_time = 0.2
+
+    continuous = np.exp(
+        -(strength**2)
+        * (
+            correlation_time * duration
+            - correlation_time**2 * (-np.expm1(-duration / correlation_time))
+        )
+    )
+
+    errors = []
+
+    for interval_count in (20, 200):
+        time_step = duration / interval_count
+        lags = np.arange(1, interval_count)
+
+        phase_variance = (
+            strength**2
+            * time_step**2
+            * (
+                interval_count
+                + 2
+                * np.sum(
+                    (interval_count - lags)
+                    * np.exp(-lags * time_step / correlation_time)
+                )
+            )
+        )
+        discrete_coherence = np.exp(-phase_variance / 2)
+        errors.append(abs(discrete_coherence - continuous))
+
+    assert errors[1] < errors[0] / 50
+    assert errors[1] < 1e-4
