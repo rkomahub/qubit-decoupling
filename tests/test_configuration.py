@@ -10,7 +10,13 @@ load_settings = runpy.run_path(str(script))["load_settings"]
 
 @pytest.mark.parametrize("time_step", [0.0, -0.01])
 def test_configuration_rejects_non_positive_time_step(tmp_path, time_step):
-    """Check that invalid time steps are rejected before simulation."""
+    """Check that configuration rejects non-positive time steps.
+
+    GIVEN: An otherwise valid JSON configuration with a zero or
+        negative time step.
+    WHEN: The configuration is loaded and validated.
+    THEN: ValueError identifies time_step_s as invalid.
+    """
     settings = {
         "seed": 42,
         "realization_count": 10,
@@ -28,7 +34,13 @@ def test_configuration_rejects_non_positive_time_step(tmp_path, time_step):
 
 
 def test_configuration_rejects_unordered_durations(tmp_path):
-    """Check that the requested timeline cannot run backwards."""
+    """Check that configuration rejects a timeline that runs backwards.
+
+    GIVEN: An otherwise valid JSON configuration with durations
+        ordered as 0.0, 1.0, and 0.5 seconds.
+    WHEN: The configuration is loaded and validated.
+    THEN: ValueError identifies durations_s as invalid.
+    """
     settings = {
         "seed": 42,
         "realization_count": 10,
@@ -46,7 +58,13 @@ def test_configuration_rejects_unordered_durations(tmp_path):
 
 
 def test_configuration_rejects_string_durations(tmp_path):
-    """Check that durations must be numbers rather than numeric strings."""
+    """Check that durations must be numbers rather than numeric strings.
+
+    GIVEN: An otherwise valid JSON configuration containing
+        the strings "0.1" and "0.2" as durations.
+    WHEN: The configuration is loaded and validated.
+    THEN: TypeError states that durations_s must contain numbers.
+    """
     settings = {
         "seed": 42,
         "realization_count": 10,
