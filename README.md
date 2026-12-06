@@ -51,6 +51,8 @@ Dependencies are declared in `pyproject.toml`:
 - **Matplotlib:** plotting, installed through the `examples` extra.
 - **pytest:** testing, installed through the `test` extra.
 
+Installation, dependency checks, and the test suite are verified on GitHub-hosted Ubuntu runners with Python 3.11 and 3.14.
+
 ## Library example
 
 Apply Hahn echo to a qubit under constant detuning:
