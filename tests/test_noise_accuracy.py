@@ -5,7 +5,18 @@ from qubit_decoupling.noise import ou_noise
 
 
 def test_ou_free_evolution_matches_analytical_coherence():
-    """Check sampled OU phases against the continuous-noise prediction."""
+    """Check sampled OU coherence against an analytical prediction.
+
+    GIVEN: Stationary OU noise with a fixed seed, 5000 realizations,
+        and a one-second duration divided into 200 intervals.
+    WHEN: Free-evolution phase factors are calculated and averaged.
+    THEN: The complex average differs from the continuous OU prediction
+        by no more than an absolute tolerance of 0.04.
+
+    The tolerance allows finite-ensemble fluctuations and discretization
+    error. This test checks noise sampling and phase averaging, not
+    the QuTiP propagator.
+    """
     duration = 1.0
     strength = 2.0
     correlation_time = 0.2
