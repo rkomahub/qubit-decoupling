@@ -23,6 +23,38 @@ See the [library API](docs/api.md) for function inputs, outputs, units, assumpti
 
 See the [physical model and numerical methods](docs/theory.md) for the Hamiltonian, reference frames, pulse timings, noise model, coherence definition, and numerical limitations.
 
+## Repository structure
+
+```text
+qubit-decoupling/
+├── README.md
+├── LICENSE
+├── pyproject.toml
+├── .gitignore
+├── .github/workflows/tests.yml   # Automated tests on GitHub
+├── src/qubit_decoupling/
+│   ├── evolution.py              # Free and pulsed qubit evolution
+│   ├── noise.py                  # Ornstein–Uhlenbeck noise
+│   ├── coherence.py              # Ensemble coherence
+│   └── sequences/
+│       ├── hahn.py
+│       ├── cpmg.py
+│       └── udd.py
+├── tests/                        # Unit, integration, and CLI tests
+├── examples/
+│   ├── config.json               # Simulation parameters
+│   ├── compare_protocols.py      # Generate numerical results
+│   └── plot_coherence.py         # Plot saved results
+├── docs/
+│   ├── api.md                    # Function reference
+│   ├── theory.md                 # Physics and numerical methods
+│   └── assets/banner.png
+└── scripts/
+    └── generate_banner.py
+```
+
+Package initialization files are omitted for brevity. Simulation outputs are generated in the selected results directory and are not tracked by Git.
+
 ## Installation
 
 Requires Python 3.11 or later. Development and testing have been performed on Ubuntu/WSL with Python 3.14.
@@ -87,6 +119,8 @@ python examples/plot_coherence.py results/run_01
 ```
 
 Use `--output` to keep separate simulation runs in different directories. Pass the same directory to the plotting script. Relative paths are resolved from the current working directory. Without these arguments, both scripts use the repository's `results/` directory. Reusing an output directory overwrites its corresponding files.
+
+Selecting a new output directory does not move or delete previous results. Files in `results/` and `results/run_01/` belong to separate runs. Use a different directory for each run you want to preserve.
 
 - Simulation parameters are defined in [examples/config.json](examples/config.json). Edit this file or pass another JSON file using `--config`.
 - The `time_step_s` parameter specifies the maximum noise interval length; each evolution duration is divided into equal intervals no longer than this value.
