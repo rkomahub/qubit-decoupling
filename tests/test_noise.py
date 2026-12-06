@@ -5,7 +5,12 @@ from qubit_decoupling.noise import ou_noise
 
 
 def test_ou_noise_is_zero_when_strength_is_zero():
-    """Check that zero noise strength produces no detuning."""
+    """Check that zero noise strength produces no detuning.
+
+    GIVEN: Zero strength and otherwise valid noise parameters.
+    WHEN: An OU trajectory is generated.
+    THEN: Every returned detuning is exactly zero.
+    """
     noise = ou_noise(
         sample_count=10,
         time_step=0.01,
@@ -18,7 +23,13 @@ def test_ou_noise_is_zero_when_strength_is_zero():
 
 
 def test_ou_noise_is_reproducible_with_same_seed():
-    """Check that identical seeds and parameters produce identical noise."""
+    """Check that identical seeds reproduce the same noise trajectory.
+
+    GIVEN: Identical noise parameters and two generators initialized
+        with the same seed.
+    WHEN: Each generator produces an OU trajectory.
+    THEN: The two trajectories are exactly equal.
+    """
     parameters = {
         "sample_count": 20,
         "time_step": 0.01,
@@ -50,7 +61,14 @@ def test_ou_noise_is_reproducible_with_same_seed():
     ],
 )
 def test_ou_noise_rejects_invalid_parameters(parameter, value, exception):
-    """Check that invalid parameters are rejected before generating noise."""
+    """Check that invalid noise parameters are rejected.
+
+    GIVEN: Otherwise valid parameters with one invalid value, covering
+        sample-count types, non-positive counts or time scales,
+        negative strength, and non-finite noise parameters.
+    WHEN: An OU trajectory is requested.
+    THEN: The expected TypeError or ValueError is raised.
+    """
     parameters = {
         "sample_count": 10,
         "time_step": 0.01,
