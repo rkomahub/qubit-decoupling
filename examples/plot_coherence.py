@@ -20,6 +20,15 @@ def main():
     )
     args = parser.parse_args()
     results_dir = args.results_dir
+    required_files = ("coherence.csv", "settings.json")
+    missing_files = [
+        name for name in required_files if not (results_dir / name).is_file()
+    ]
+    if missing_files:
+        parser.error(
+            f"Missing results in '{results_dir}': {', '.join(missing_files)}. "
+            "Run the comparison first and pass its output directory."
+        )
     settings = json.loads((results_dir / "settings.json").read_text(encoding="utf-8"))
     pulse_count = settings["pulse_count"]
     data = np.genfromtxt(
