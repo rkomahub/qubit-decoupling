@@ -4,6 +4,8 @@ Times are expressed in seconds, detunings in radians per second,
 and phases in radians. Quantum states are described in the rotating frame.
 """
 
+from itertools import pairwise
+
 import numpy as np
 import qutip as qt
 
@@ -187,7 +189,7 @@ def piecewise_evolution_state(initial_state, time_edges, detunings, pulse_times=
     events = np.union1d(time_edges, pulse_times)
     state = initial_state
 
-    for start, end in zip(events[:-1], events[1:]):
+    for start, end in pairwise(events):
         interval = np.searchsorted(time_edges, start, side="right") - 1
         state = free_evolution_state(state, detunings[interval], end - start)
 

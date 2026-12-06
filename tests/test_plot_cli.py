@@ -16,6 +16,7 @@ def test_plot_cli_reports_missing_results(tmp_path):
         [sys.executable, str(script), str(tmp_path)],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == 2
