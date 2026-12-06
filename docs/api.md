@@ -1,5 +1,7 @@
 # Library API
 
+[README](../README.md) · [Physical model](theory.md)
+
 Times are in seconds, detunings in radians per second, and phases in radians. Evolution functions expect a normalized single-qubit QuTiP ket and return a new ket. They do not modify the supplied state.
 
 ## Evolution
@@ -24,7 +26,7 @@ Each function returns a one-dimensional NumPy array of pulse times.
 
 - `qubit_decoupling.sequences.cpmg.cpmg_pulse_times(duration, pulse_count)`: CPMG timing with half-length initial and final delays.
 
-- `qubit_decoupling.sequences.udd.udd_pulse_times(duration, pulse_count)`: nonuniform Uhrig timing.
+- `qubit_decoupling.sequences.udd.udd_pulse_times(duration, pulse_count)`: non-uniform Uhrig timing.
 
 Durations must be finite and positive. Pulse counts must be positive Python integers; booleans are rejected. Invalid types raise `TypeError`, and non-positive values raise `ValueError`. In the current ideal pure-dephasing model, all listed pulses act about x. Pulse-axis robustness against control errors is outside the model.
 
@@ -50,4 +52,4 @@ Import `ensemble_coherence` from `qubit_decoupling.coherence`.
 
 States receive equal weights. Their density matrices are averaged first; complex coherence is twice the upper-right matrix element of the average and magnitude is its absolute value. Empty input raises `ValueError`.
 
-Complex coherence is expressed in the computational frame. An ideal X pulse conjugates coherence; its magnitude is unchanged. For an initial plus state, magnitude 1 represents full coherence and 0 represents complete ensemble dephasing. This quantity is not a general state fidelity.
+Complex coherence is evaluated in the computational basis of the rotating frame. An ideal X pulse conjugates coherence without changing its magnitude. For an initial plus state, magnitude 1 represents full coherence and 0 represents complete ensemble dephasing. This quantity is not a general state fidelity.

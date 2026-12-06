@@ -110,8 +110,8 @@ Plot labels read the pulse count from the saved settings. Generated results are 
 ## Interpreting coherence
 
 - For equally weighted final states, the library averages their density matrices and returns the complex coherence $W=2\bar{\rho}_{01}$ and its magnitude $|W|$.
-- For the initial state |+⟩, magnitude 1 means full coherence and magnitude 0 means complete ensemble dephasing. The average is calculated before taking the magnitude. 
-- Finite ensembles cause fluctuations, so curves need not decrease monotonically, so small differences between CPMG and UDD in this example do not establish a general ranking.
+- For the initial state |+⟩, magnitude 1 means full coherence and magnitude 0 means complete ensemble dephasing. The average is calculated before taking the magnitude.
+- Finite ensembles cause fluctuations, so curves need not decrease monotonically. Small differences between CPMG and UDD in this example do not establish a general ranking.
 
 ## Running the tests
 
@@ -144,6 +144,8 @@ Verified from a fresh GitHub clone using a regular installation in a new virtual
 
 Released under the MIT License. See [LICENSE](LICENSE).
 
-**Author:** Marco Benazzi  
-**Last updated:** 5 December 2026  
+**Author:** Marco Benazzi
+
+**Last updated:** 6 December 2026
+
 **Status:** In development.

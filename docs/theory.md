@@ -1,5 +1,7 @@
 # Physical model and numerical methods
 
+[README](../README.md) · [Library API](api.md)
+
 ## Rotating reference frame
 
 A rotating reference frame describes the qubit relative to axes rotating about $z$ at a chosen reference angular frequency. If the qubit frequency is $\omega_q(t)$ and the reference frequency is $\omega_{\mathrm{ref}}$, the rotating frame removes the reference rotation. The remaining frequency is the detuning:
@@ -18,10 +20,10 @@ $$
 H(t)=\frac{\hbar}{2}\beta(t)\sigma_z,
 $$
 
-where detuning beta is measured in $\mathrm{rad}/s$ and time in seconds, the calculations set $\hbar$ = 1. For constant detuning over an interval, the propagator is
+where detuning $\beta$ is measured in $\mathrm{rad}/s$ and time in seconds, the calculations set $\hbar$ = 1. For constant detuning over an interval $\Delta t$, the propagator is
 
 $$
-U(\Delta t)=\exp\left(-i\beta\Delta t\,\sigma_z/2\right).
+U(\Delta t)=\exp\left(-i\beta \Delta t \sigma_z/2\right).
 $$
 
 The implementation applies this propagator using QuTiP. In particular, for piecewise-constant detuning, evolution is split at every detuning change and pulse time.
@@ -54,7 +56,7 @@ $$
 Here $\sigma$  is the stationary standard deviation in $\mathrm{rad}/s$ and $\tau_c$ is the correlation time in seconds. Samples are generated using the sequence
 
 $$
-\beta_{k+1}=a\beta_k+\sigma\sqrt{1-a^2}\,z_k\,,\qquad a=e^{-\Delta t/\tau_c}\,,
+\beta_{k+1}=a\beta_k+\sigma\sqrt{1-a^2}z_k,\qquad a=e^{-\Delta t/\tau_c},
 $$
 
 at times $t_k=k\Delta t$. The $z$ values are independent standard-normal random variables and the initial sample is drawn from the stationary distribution 
@@ -83,10 +85,11 @@ W=2\bar{\rho}_{01}=2\left(\frac1N\sum_k \rho^{(k)}_{01}\right),
 C=|W|.
 $$
 
-For the initial plus state, $C$ is the remaining coherence visibility, $W$ is expressed in the computational frame. In addition to this:
+For the initial plus state $|+\rangle$, $C$ is the remaining coherence visibility, the simulated coherence $W$ is evaluated in the computational basis of the rotating frame. In addition to this:
 
-- The density matrices are averaged before taking the magnitude $C$, indeed, taking each magnitude first would erase phase differences and miss ensemble dephasing.
-- For odd pulse count the accumulated control is $X$, so their coherences are complex conjugates relative to the control frame. On the other hand, for even pulse count the accumulated control is identity, up to global phase, so the two coherences agree.
+- The density matrices are averaged before taking the magnitude, indeed, taking each magnitude first would erase phase differences and miss ensemble dephasing.
+
+- The toggling frame removes the accumulated action of the control pulses. After an even number of ideal $X$ pulses, its coherence agrees with the rotating-frame coherence. After an odd number, the two coherences are complex conjugates $W_{\mathrm{rot}}=W_{\mathrm{tog}}^*$; in both cases, their magnitudes agree $C=|W_{\mathrm{rot}}|=|W_{\mathrm{tog}}|$.
 
 To conclude, for free evolution under continuous stationary OU noise, the coherence magnitude reads:
 
