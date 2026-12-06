@@ -1,3 +1,4 @@
+import argparse
 import json
 from pathlib import Path
 
@@ -7,7 +8,18 @@ import numpy as np
 
 def main():
     """Plot previously saved coherence curves."""
-    results_dir = Path(__file__).resolve().parents[1] / "results"
+    parser = argparse.ArgumentParser(
+        description="Plot previously saved coherence results."
+    )
+    parser.add_argument(
+        "results_dir",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "results",
+        help="Directory containing coherence.csv and settings.json.",
+    )
+    args = parser.parse_args()
+    results_dir = args.results_dir
     settings = json.loads((results_dir / "settings.json").read_text(encoding="utf-8"))
     pulse_count = settings["pulse_count"]
     data = np.genfromtxt(

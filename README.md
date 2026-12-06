@@ -80,9 +80,12 @@ The squared overlap should be approximately 1 thus the midpoint pulse refocuses 
 With the virtual environment active, run from the repository root:
 
 ```bash
-python examples/compare_protocols.py --config examples/config.json
-python examples/plot_coherence.py
+python examples/compare_protocols.py --config examples/config.json --output results/run_01
+python examples/plot_coherence.py results/run_01
 ```
+
+Use `--output` to keep separate simulation runs in different directories. Pass the same directory to the plotting script. Relative paths are resolved from the current working directory. Without these arguments, both scripts use the repository's `results/` directory. Reusing an output directory overwrites its corresponding files.
+
 - Simulation parameters are defined in [examples/config.json](examples/config.json). Edit this file or pass another JSON file using `--config`.
 - The `time_step_s` parameter specifies the maximum noise interval length; each evolution duration is divided into equal intervals no longer than this value.
 - The `pulse_count` parameter applies to CPMG and UDD; Hahn echo always uses one pulse.
@@ -96,7 +99,7 @@ The first command simulates stationary Ornstein–Uhlenbeck noise and compares t
 - Maximum noise interval length: 0.0025 s.
 - Evolution durations: 0 to 1 s in 0.1 s increments.
 
-At each positive duration, all protocols receive the same noise realizations. Different durations use new ensembles. Generated files are stored in `results/`:
+At each positive duration, all protocols receive the same noise realizations. Different durations use new ensembles. Generated files are stored in the selected output directory:
 
 - `coherence.csv`: time and ensemble coherence magnitudes.
 - `settings.json`: simulation parameters, pulse-count information, and Python, library, NumPy, SciPy, and QuTiP versions.

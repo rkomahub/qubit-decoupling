@@ -1,4 +1,7 @@
+import json
 import runpy
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -24,3 +27,47 @@ def test_comparison_preserves_coherence_without_noise():
     )
 
     np.testing.assert_allclose(coherences, [1.0, 1.0, 1.0, 1.0], rtol=0, atol=1e-12)
+
+
+def test_comparison_cli_saves_results_in_selected_directory(tmp_path):
+    """Check that the CLI saves consistent results outside the repository."""
+    settings = {
+        "seed": 42,
+        "realization_count": 2,
+        "pulse_count": 2,
+        "strength_rad_s": 0.0,
+        "correlation_time_s": 0.2,
+        "time_step_s": 0.05,
+        "durations_s": [0.0, 0.1],
+    }
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps(settings), encoding="utf-8")
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--config",
+            str(config),
+            "--output",
+            "runs/check",
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    output_dir = tmp_path / "runs" / "check"
+    data = np.genfromtxt(output_dir / "coherence.csv", delimiter=",", names=True)
+    saved_settings = json.loads(
+        (output_dir / "settings.json").read_text(encoding="utf-8")
+    )
+
+    assert data.dtype.names == ("time_s", "free", "hahn", "cpmg", "udd")
+    np.testing.assert_allclose(data["time_s"], settings["durations_s"])
+
+    for protocol in ("free", "hahn", "cpmg", "udd"):
+        np.testing.assert_allclose(data[protocol], 1.0, rtol=0, atol=1e-12)
+
+    assert {key: saved_settings[key] for key in settings} == settings

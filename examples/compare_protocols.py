@@ -100,6 +100,12 @@ def main():
         default=Path(__file__).with_name("config.json"),
         help="Path to the simulation configuration JSON.",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "results",
+        help="Directory for coherence.csv and settings.json.",
+    )
     args = parser.parse_args()
 
     try:
@@ -119,8 +125,8 @@ def main():
         rows.append([duration, *coherences])
         print(f"Completed {duration:.1f} s")
 
-    output_dir = Path(__file__).resolve().parents[1] / "results"
-    output_dir.mkdir(exist_ok=True)
+    output_dir = args.output
+    output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / "coherence.csv"
 
     np.savetxt(
