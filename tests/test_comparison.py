@@ -11,7 +11,13 @@ compare_at_duration = runpy.run_path(str(script))["compare_at_duration"]
 
 
 def test_comparison_preserves_coherence_without_noise():
-    """Check that the full comparison preserves coherence when noise is absent."""
+    """Check that every protocol preserves coherence without noise.
+
+    GIVEN: An initial plus state, zero noise strength, two realizations,
+        and four pulses for CPMG and UDD.
+    WHEN: All four protocols are compared over one second.
+    THEN: Every coherence magnitude equals one within 1e-12.
+    """
     settings = {
         "realization_count": 2,
         "pulse_count": 4,
@@ -30,7 +36,15 @@ def test_comparison_preserves_coherence_without_noise():
 
 
 def test_comparison_cli_saves_results_in_selected_directory(tmp_path):
-    """Check that the CLI saves consistent results outside the repository."""
+    """Check that the CLI saves consistent results in the requested directory.
+
+    GIVEN: A temporary zero-noise configuration requesting durations
+        of zero and 0.1 seconds.
+    WHEN: The comparison CLI runs from a temporary working directory
+        with a nested relative output path.
+    THEN: It exits successfully and saves CSV and JSON files containing
+        the expected columns, times, unit coherences, and input settings.
+    """
     settings = {
         "seed": 42,
         "realization_count": 2,
