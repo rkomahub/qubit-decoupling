@@ -1,3 +1,5 @@
+"""Plot coherence curves from previously saved simulation results."""
+
 import argparse
 import json
 from pathlib import Path
@@ -29,13 +31,25 @@ def main():
             f"Missing results in '{results_dir}': {', '.join(missing_files)}. "
             "Run the comparison first and pass its output directory."
         )
-    settings = json.loads((results_dir / "settings.json").read_text(encoding="utf-8"))
-    pulse_count = settings["pulse_count"]
-    data = np.genfromtxt(
-        results_dir / "coherence.csv",
-        delimiter=",",
-        names=True,
-    )
+    try:
+        settings = json.loads(
+            (results_dir / "settings.json").read_text(encoding="utf-8")
+        )
+        pulse_count = settings["pulse_count"]
+        data = np.genfromtxt(
+            results_dir / "coherence.csv",
+            delimiter=",",
+            names=True,
+        )
+        required_columns = {"time_s", "free", "hahn", "cpmg", "udd"}
+        if not required_columns.issubset(data.dtype.names or ()):
+            raise ValueError("coherence.csv is missing required columns")
+        if data.size == 0:
+            raise ValueError("coherence.csv contains no results")
+        if any(not np.all(np.isfinite(data[name])) for name in required_columns):
+            raise ValueError("coherence.csv contains nonfinite values")
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        parser.error(f"Cannot read results: {error}")
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
 
