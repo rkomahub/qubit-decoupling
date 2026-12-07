@@ -1,3 +1,5 @@
+"""Compare DD protocols and save coherence results with run settings."""
+
 import argparse
 import json
 import platform
@@ -126,16 +128,23 @@ def main():
         print(f"Completed {duration:.1f} s")
 
     output_dir = args.output
-    output_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        parser.error(f"Cannot create output directory '{output_dir}': {error}")
     output = output_dir / "coherence.csv"
 
-    np.savetxt(
-        output,
-        rows,
-        delimiter=",",
-        header="time_s,free,hahn,cpmg,udd",
-        comments="",
-    )
+    try:
+        np.savetxt(
+            output,
+            rows,
+            delimiter=",",
+            header="time_s,free,hahn,cpmg,udd",
+            comments="",
+        )
+    except OSError as error:
+        parser.error(f"Cannot save results to '{output}': {error}")
+
     print(f"Saved {output}")
 
     settings["durations_s"] = [row[0] for row in rows]
@@ -150,7 +159,14 @@ def main():
         },
     }
     settings_path = output_dir / "settings.json"
-    settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+    try:
+        settings_path.write_text(
+            json.dumps(settings, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as error:
+        parser.error(f"Cannot save settings to '{settings_path}': {error}")
+
     print(f"Saved {settings_path}")
 
 

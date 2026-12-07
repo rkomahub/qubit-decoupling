@@ -71,8 +71,12 @@ def main():
     fig.tight_layout()
 
     output = results_dir / "coherence.png"
-    fig.savefig(output, dpi=200)
-    plt.close(fig)
+    try:
+        fig.savefig(output, dpi=200)
+    except OSError as error:
+        parser.error(f"Cannot save plot to '{output}': {error}")
+    finally:
+        plt.close(fig)
     print(f"Saved {output}")
 
 
