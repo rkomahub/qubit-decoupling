@@ -108,7 +108,24 @@ def main():
         default=Path(__file__).resolve().parents[1] / "results",
         help="Directory for coherence.csv and settings.json.",
     )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing simulation result files.",
+    )
     args = parser.parse_args()
+
+    output_dir = args.output
+    existing = [
+        name
+        for name in ("coherence.csv", "settings.json")
+        if (output_dir / name).exists()
+    ]
+    if existing and not args.overwrite:
+        parser.error(
+            f"Output files already exist in '{output_dir}': {', '.join(existing)}. "
+            "Choose another directory or use --overwrite."
+        )
 
     try:
         settings = load_settings(args.config)
@@ -127,7 +144,6 @@ def main():
         rows.append([duration, *coherences])
         print(f"Completed {duration:.1f} s")
 
-    output_dir = args.output
     try:
         output_dir.mkdir(parents=True, exist_ok=True)
     except OSError as error:

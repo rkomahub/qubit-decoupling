@@ -20,8 +20,19 @@ def main():
         default=Path(__file__).resolve().parents[1] / "results",
         help="Directory containing coherence.csv and settings.json.",
     )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace an existing coherence plot.",
+    )
     args = parser.parse_args()
     results_dir = args.results_dir
+    output = results_dir / "coherence.png"
+    if output.exists() and not args.overwrite:
+        parser.error(
+            f"Plot already exists at '{output}'. "
+            "Choose another directory or use --overwrite."
+        )
     required_files = ("coherence.csv", "settings.json")
     missing_files = [
         name for name in required_files if not (results_dir / name).is_file()
@@ -70,7 +81,6 @@ def main():
     ax.legend()
     fig.tight_layout()
 
-    output = results_dir / "coherence.png"
     try:
         fig.savefig(output, dpi=200)
     except OSError as error:

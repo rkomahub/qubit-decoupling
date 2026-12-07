@@ -1,6 +1,6 @@
 # Qubit Decoupling
 
-<img src="docs/assets/banner.png" alt="Hahn echo on a Bloch sphere" width="200">
+<img src="docs/assets/banner.png" alt="Hahn echo on a Bloch sphere" width="250">
 
 *Hahn echo under constant detuning: teal shows phase drift, dotted pink illustrates the pi-pulse about the x-axis, and amber shows refocusing.*
 
@@ -118,7 +118,7 @@ python examples/compare_protocols.py --config examples/config.json --output resu
 python examples/plot_coherence.py results/run_01
 ```
 
-Use `--output` to keep separate simulation runs in different directories. Pass the same directory to the plotting script. Relative paths are resolved from the current working directory. Without these arguments, both scripts use the repository's `results/` directory. Reusing an output directory overwrites its corresponding files.
+Use `--output` to keep separate simulation runs in different directories. Pass the same directory to the plotting script. Relative paths are resolved from the current working directory. Without these arguments, both scripts use the repository's `results/` directory.
 
 Selecting a new output directory does not move or delete previous results. Files in `results/` and `results/run_01/` belong to separate runs. Use a different directory for each run you want to preserve.
 
@@ -141,7 +141,7 @@ At each positive duration, all protocols receive the same noise realizations. Di
 - `settings.json`: simulation parameters, pulse-count information, and Python, library, NumPy, SciPy, and QuTiP versions.
 - `coherence.png`: comparison figure.
 
-Plot labels read the pulse count from the saved settings. Generated results are ignored by Git; rerunning the scripts overwrites the corresponding files.
+Plot labels read the pulse count from the saved settings. Generated results are ignored by Git. Existing output files are protected from replacement. Choose a new directory or pass `--overwrite` to the corresponding script.
 
 ## Interpreting coherence
 
