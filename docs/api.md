@@ -28,7 +28,7 @@ Each function returns a one-dimensional NumPy array of pulse times.
 
 - `qubit_decoupling.sequences.udd.udd_pulse_times(duration, pulse_count)`: non-uniform Uhrig timing.
 
-Durations must be finite and positive. Pulse counts must be positive Python integers; booleans are rejected. Invalid types raise `TypeError`, and non-positive values raise `ValueError`. In the current ideal pure-dephasing model, all listed pulses act about x. Pulse-axis robustness against control errors is outside the model.
+Durations must be finite and positive. Pulse counts must be positive Python integers, excluding booleans. Invalid pulse-count types raise `TypeError`; invalid numerical values raise `ValueError`.
 
 ## Noise
 
